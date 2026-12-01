@@ -7,6 +7,7 @@ import (
 	"os"
 	"sort"
 	"strconv"
+	"time"
 )
 
 func main() {
@@ -21,6 +22,8 @@ func main() {
 		log.Println(err)
 		os.Exit(1)
 	}
+
+	startTime := time.Now()
 
 	// Count the items
 	countMap := map[int]int{}
@@ -65,6 +68,8 @@ func main() {
 	}
 
 	fmt.Println("Part 2 Result:", part2Result)
+
+	fmt.Println("Execution Time:", time.Since(startTime))
 }
 
 type item struct {
