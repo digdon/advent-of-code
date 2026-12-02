@@ -35,19 +35,16 @@ func main() {
 	program := inputLines[0]
 
 	// Part 1
-	distance := 0
-	currPos := 0
+	distance, currPos := 0, 0
 
 	for _, c := range program {
 		nextPos := patternPosMap[c]
-
-		if nextPos > currPos {
-			distance += nextPos - currPos
-		} else {
-			value := nextPos - currPos + len(patternPosMap)
-			distance += value
+		diff := nextPos - currPos
+		if diff <= 0 {
+			diff += len(patternPosMap)
 		}
 
+		distance += diff
 		currPos = nextPos
 	}
 
@@ -72,12 +69,9 @@ func main() {
 
 		// For each colour set in the program, we first work out how far away it is from the previous one
 		nextPos := patternPosMap[c]
-		firstJump := 0
-
-		if nextPos > currPos {
-			firstJump = nextPos - currPos
-		} else {
-			firstJump = nextPos - currPos + len(patternPosMap)
+		firstJump := nextPos - currPos
+		if firstJump <= 0 {
+			firstJump += len(patternPosMap)
 		}
 
 		// Once we've worked out the distance to the "first" waypoint of the block, we then know the remaining count are all the maximum
