@@ -24,11 +24,6 @@ type Button struct {
 	secondary int
 }
 
-type state struct {
-	depth     int
-	valueRune []rune
-}
-
 func main() {
 	// input := "[9] [*9] [/2] [1->9] [oct] [bksp]"
 	input := "[2] [*6] [0->9] [/2] [5] [1->9] [oct] [bksp] [*7]"
