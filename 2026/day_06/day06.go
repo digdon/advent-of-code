@@ -43,11 +43,10 @@ func main() {
 	fmt.Printf("Part 1: %d (%v)\n", centerNode, time.Since(part1Start))
 
 	fmt.Printf("Execution time: %v\n", time.Since(startTime))
-
 }
 
-func buildGraph(inputLines []string) map[int]map[int]struct{} {
-	graph := map[int]map[int]struct{}{}
+func buildGraph(inputLines []string) map[int][]int {
+	graph := map[int][]int{}
 
 	for _, line := range inputLines {
 		parts := strings.Split(line, "-")
@@ -58,7 +57,7 @@ func buildGraph(inputLines []string) map[int]map[int]struct{} {
 
 		sourceConnections, ok := graph[sourceLight]
 		if !ok {
-			sourceConnections = map[int]struct{}{}
+			sourceConnections = []int{}
 			graph[sourceLight] = sourceConnections
 		}
 
@@ -70,14 +69,15 @@ func buildGraph(inputLines []string) map[int]map[int]struct{} {
 				panic(err)
 			}
 
-			sourceConnections[connLight] = struct{}{}
+			sourceConnections = append(sourceConnections, connLight)
+			graph[sourceLight] = sourceConnections
 
 			connConnections, ok := graph[connLight]
 			if !ok {
-				connConnections = map[int]struct{}{}
+				connConnections = []int{}
 				graph[connLight] = connConnections
 			}
-			connConnections[sourceLight] = struct{}{}
+			graph[connLight] = append(graph[connLight], sourceLight)
 		}
 
 	}
@@ -90,8 +90,9 @@ type path struct {
 	length int
 }
 
-func calcEccentricity(graph map[int]map[int]struct{}, start int) int {
-	visited := map[int]int{}
+func calcEccentricity(graph map[int][]int, start int) int {
+	maxLength := 0
+	visited := map[int]struct{}{}
 	queue := []path{{node: start, length: 0}}
 
 	for len(queue) > 0 {
@@ -102,74 +103,18 @@ func calcEccentricity(graph map[int]map[int]struct{}, start int) int {
 			continue
 		}
 
-		visited[current.node] = current.length
+		visited[current.node] = struct{}{}
 
-		for n := range graph[current.node] {
+		if current.length > maxLength {
+			maxLength = current.length
+		}
+
+		for _, n := range graph[current.node] {
 			if _, ok := visited[n]; !ok {
 				queue = append(queue, path{node: n, length: current.length + 1})
 			}
 		}
 	}
 
-	delete(visited, start)
-
-	maxLength := 0
-	for _, length := range visited {
-		if length > maxLength {
-			maxLength = length
-		}
-	}
-
 	return maxLength
 }
-
-// func buildRectangle(graph map[int]map[int]struct{}) {
-// 	// Start by looking for a corner node, which will have exactly two neighbors
-// 	startCorner := -1
-// 	for node, neighbors := range graph {
-// 		if len(neighbors) == 2 {
-// 			fmt.Printf("Corner node found: %d\n", node)
-// 			startCorner = node
-// 			break
-// 		}
-// 	}
-
-// 	// From this corner, find an edge and follow it
-// 	x, y := 0, 0
-// 	grid := map[point]int{}
-// 	visited := map[int]struct{}{}
-// 	visited[startCorner] = struct{}{}
-// 	grid[point{x: x, y: y}] = startCorner
-// 	current := slices.Collect(maps.Keys(graph[startCorner]))[0]
-
-// 	for current > -1 {
-// 		visited[current] = struct{}{}
-
-// 		// Check current neighbours for an edge
-
-// 	}
-// }
-
-type point struct {
-	x, y int
-}
-
-var directions = [][]int{
-	{1, 0},
-	{0, 1},
-	{-1, 0},
-	{0, -1},
-}
-
-// func buildRectangle(graph map[int]map[int]struct{}, centre int) {
-// 	x, y := 0, 0
-// 	grid := map[point]int{}
-// 	visited := map[int]struct{}{}
-
-// 	grid[point{x: x, y: y}] = centre
-// 	visited[centre] = struct{}{}
-
-// 	// Find two adjacent nodes that can see the same different neighbour (that's not the centre)
-// 	nList := slices.Collect(maps.Keys(graph[centre]))
-
-// }
